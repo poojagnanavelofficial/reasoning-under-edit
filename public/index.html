@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef0ec">
+<meta name="description" content="A paired math reasoning benchmark. Test whether a solver adapts when one detail changes.">
+<title>Reasoning Under Edit</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main class="page">
+<header class="top"><a href="./" class="brand"><span aria-hidden="true">±</span> Reasoning Under Edit</a><a href="#method">Scoring notes</a></header>
+<div class="layout">
+<aside class="sidebar" aria-label="Run controls">
+ <p class="caption">AI MATHEMATICAL REASONING BENCHMARK</p>
+ <h1>One small edit.<br>Does the answer hold?</h1>
+ <p>Each math problem has two versions. Some edits change the answer. Others leave the answer intact.</p>
+ <div class="controls">
+  <label for="seed">Dataset seed</label>
+  <form id="seedForm"><input id="seed" type="number" min="1" max="999999" step="1" value="2718" required><button type="submit">Load</button></form>
+  <button id="newSeed" class="text" type="button">New problem set</button>
+ </div>
+ <button id="prompt" type="button" class="primary">Get the model prompt</button>
+ <button id="showModel" type="button" class="secondary">Score model answers</button>
+ <p id="sidebarNote" class="note">Run the prompt in an AI model and paste its answers here.</p>
+</aside>
+<section class="board" aria-labelledby="boardTitle">
+ <div class="board-head"><div><p class="caption" id="runKind">BUILT-IN BASELINE</p><h2 id="boardTitle">Benchmark run</h2></div><div class="run-actions"><button id="baseline" type="button" class="ghost" hidden>Show baseline</button><button id="export" type="button" class="ghost">Export run</button></div></div>
+ <div class="stats" aria-label="Run scores"><div><strong id="questions"></strong><span>Questions correct</span></div><div><strong id="pairs"></strong><span>Pairs both correct</span></div><div><strong id="fragile"></strong><span>Original correct, edit missed</span></div></div>
+ <p class="reading" id="runStatus" role="status"></p><p class="reading" id="editBreakdown"></p>
+ <div class="matrix-wrap"><table><thead><tr><th scope="col">Problem pair</th><th scope="col">Edit</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody id="matrix"></tbody></table></div>
+</section>
+</div>
+<section id="detail" class="detail" aria-labelledby="pairName" tabindex="-1">
+ <div class="detail-head"><div><p class="caption" id="pairId"></p><h2 id="pairName"></h2><p id="pairNote"></p></div><button id="reveal" class="secondary" type="button" aria-pressed="false">Reveal answer key</button></div>
+ <div class="versions" id="versions"></div>
+</section>
+<section id="method" class="method" aria-labelledby="methodTitle">
+ <h2 id="methodTitle">Scoring notes</h2>
+ <dl>
+  <div><dt>What counts as correct?</dt><dd>Exact numeric equality. A fraction and an equivalent decimal score the same. Missing answers count as misses. The export includes the number of answers provided.</dd></div>
+  <div><dt>Why score pairs?</dt><dd>A pair passes only when both answers match the key. “Original correct, edit missed” counts pairs where only A passed. The suite tests four answer-changing edits and four answer-preserving edits. The model prompt shuffles the items and uses IDs that hide the pairings.</dd></div>
+  <div><dt>What is the baseline?</dt><dd>A built-in set of shortcuts, such as always counting both interval endpoints or taking the middle entry without sorting. Its scores are computed on the current seed. Model runs use answers you supply.</dd></div>
+  <div><dt>What does a score tell me?</dt><dd>This small English-language suite measures final-answer accuracy on eight templates. It can show where a model’s answers change under edits. It cannot establish how the model reached them.</dd></div>
+ </dl>
+</section>
+</main>
+<dialog id="promptDialog"><div class="dialog-top"><h2>Model prompt</h2><button class="ghost" type="button" data-close="promptDialog">Close</button></div><p>Copy the prompt into a model, then bring its JSON answers back here.</p><textarea id="promptText" aria-label="Benchmark model prompt" readonly rows="12"></textarea><button id="copy" type="button" class="primary">Copy prompt</button><span id="copyStatus" role="status"></span></dialog>
+<dialog id="modelDialog"><form id="modelForm"><div class="dialog-top"><h2>Score model answers</h2><button class="ghost" type="button" data-close="modelDialog">Close</button></div><p id="modelSeed"></p><label>Run name <input id="modelName" maxlength="70" placeholder="e.g. Model A"></label><label>Answers as JSON <textarea id="modelAnswers" rows="8" required maxlength="14000" placeholder='{"Q01":"3/7","Q02":6}'></textarea></label><p id="formError" role="alert"></p><button class="primary" type="submit">Score this run</button></form></dialog>
+</body>
+</html>
